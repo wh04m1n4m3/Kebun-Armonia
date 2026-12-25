@@ -351,22 +351,22 @@
       }
     }
 
+const firebaseConfig = {
+      apiKey: "AIzaSyCoajxIJe2AzpKZbbpvjKiIa6rZ1NbPrMk",
+      authDomain: "kebun-armonia.firebaseapp.com",
+      projectId: "kebun-armonia",
+      storageBucket: "kebun-armonia.firebasestorage.app",
+      messagingSenderId: "134344413507",
+      appId: "1:134344413507:web:365d7ca0d925cd015adff6"
+    };
+
     async function initCloudSync() {
       try {
-        if (typeof __firebase_config === 'undefined') {
-          updateCloudBadge('offline', 'Mode Lokal (Offline)');
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
+        await signInAnonymously(auth);
         currentUser = auth.currentUser;
         if (!currentUser) return;
 
