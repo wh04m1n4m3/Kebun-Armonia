@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mythic Garden: Farm Pals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Fredoka', sans-serif; }
+    .btn-3d { transition: transform 0.08s ease, box-shadow 0.08s ease; }
+    .btn-3d:active { transform: translateY(2px); }
+    .plot-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .plot-card:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 text-slate-100 min-h-screen overflow-x-hidden">
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Top Header -->
+    <header class="bg-white/95 text-slate-800 rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-2xl shadow-md">🌱</div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-bold text-emerald-900 leading-tight">Mythic Garden</h1>
+          <p class="text-[11px] font-semibold text-emerald-600">Farm Pals Edition</p>
+        </div>
+      </div>
+
+      <!-- Currencies -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-900 px-3 py-1.5 rounded-2xl font-bold text-xs sm:text-sm">
+          <span>🪙</span>
+          <span id="coin-display">250</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-fuchsia-100 border border-fuchsia-300 text-fuchsia-900 px-3 py-1.5 rounded-2xl font-bold text-xs sm:text-sm">
+          <span>💎</span>
+          <span id="gem-display">5</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Index / Almanac Button -->
+        <button onclick="openAlmanac()" class="btn-3d relative flex items-center gap-1.5 bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white font-display font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-[0_4px_0_#3730a3]">
+          <span>📖</span>
+          <span>Indeks</span>
+          <span id="almanac-badge" class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0/56</span>
+        </button>
+
+        <!-- Cloud Sync & Backup Button -->
+        <button onclick="openSyncModal()" class="btn-3d relative flex items-center gap-1.5 bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-display font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-[0_4px_0_#0f766e]">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          <span>☁️ Sync</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="toggleSound()" title="Suara" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Weather Banner -->
+    <div id="weather-banner" class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span id="weather-icon" class="text-xl">☀️</span>
+        <div>
+          <span id="weather-name" class="font-display font-bold text-amber-300">Cerah</span>
+          <span id="weather-desc" class="text-slate-300 ml-1.5">Pertumbuhan normal</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="weather-timer" class="font-mono bg-slate-900/60 px-2.5 py-1 rounded-xl text-amber-200 font-bold">28s</span>
+        <button onclick="useWeatherTotem()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-xs px-3 py-1.5 rounded-xl shadow-[0_3px_0_#b45309]">
+          🌩️ Ganti Cuaca (2 💎)
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Garden Plots (2 cols on desktop) -->
+      <section class="lg:col-span-2 bg-white/95 text-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-emerald-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-lg font-bold text-emerald-900">Lahan Kebun</h2>
+            <p id="action-hint" class="text-xs text-slate-500 font-medium">Pilih benih di kanan lalu ketuk petak kosong!</p>
+          </div>
+          <button onclick="harvestAllReady()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl shadow-[0_3px_0_#047857]">
+            🧺 Panen Semua
+          </button>
+        </div>
+        <div id="garden-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3.5"></div>
+      </section>
+
+      <!-- Side Panel: Seeds / Tools / Bag / Upgrades -->
+      <aside class="bg-white/95 text-slate-800 rounded-3xl p-4 shadow-xl border-4 border-emerald-200 flex flex-col max-h-[540px]">
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-2xl mb-3 text-xs font-bold">
+          <button onclick="switchSideTab('seeds')" id="tab-seeds" class="py-2 rounded-xl bg-white shadow text-emerald-700">Benih</button>
+          <button onclick="switchSideTab('tools')" id="tab-tools" class="py-2 rounded-xl text-slate-500 hover:text-slate-700">Alat</button>
+          <button onclick="switchSideTab('bag')" id="tab-bag" class="py-2 rounded-xl text-slate-500 hover:text-slate-700">Tas (<span id="bag-count">0</span>)</button>
+          <button onclick="switchSideTab('shop')" id="tab-shop" class="py-2 rounded-xl text-slate-500 hover:text-slate-700">Upgrade</button>
+        </div>
+        <div id="side-panel-content" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL: ALMANAC / INDEKS MUTASI -->
+  <div id="almanac-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-white text-slate-800 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-indigo-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-4 sm:p-5 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold">📖 Indeks Tanaman & Mutasi</h2>
+          <p class="text-xs text-indigo-100 mt-0.5">Kumpulkan semua varian mutasi untuk hadiah Star Gem!</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetSaveConfirm()" class="text-[11px] bg-rose-500/80 hover:bg-rose-500 px-2.5 py-1.5 rounded-xl font-bold">Reset</button>
+          <button onclick="closeAlmanac()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-lg">✕</button>
+        </div>
+      </div>
+      <div id="almanac-content" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLOUD SYNC & CROSS-DEVICE BACKUP -->
+  <div id="sync-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-white text-slate-800 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-teal-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 sm:p-5 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold flex items-center gap-2">
+            <span>☁️ Sinkronisasi & Backup Kebun</span>
+          </h2>
+          <p class="text-xs text-emerald-100 mt-0.5">
+            Simpan & lanjutkan kebunmu di Laptop maupun HP!
+          </p>
+        </div>
+        <button onclick="closeSyncModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-lg">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Status Cloud Save</span>
+            <span id="cloud-sync-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Menghubungkan...</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-2">
+            Progresmu otomatis tersimpan ke Cloud. Gunakan <strong>Kode Sync Kebun</strong> di bawah ini pada perangkat lain (HP/Laptop) agar kebunmu sinkron secara real-time!
+          </p>
+          <div class="bg-white border border-emerald-200 rounded-xl p-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">ID Kebun Aktif Kamu</div>
+              <div id="active-sync-id" class="font-mono text-xs font-bold text-slate-800 truncate">-</div>
+            </div>
+            <button onclick="copySyncId()" class="btn-3d shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Salin ID</button>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-emerald-200/80">
+            <label class="block text-[11px] font-bold text-emerald-900 mb-1">Punya ID Kebun dari HP / Laptop lain?</label>
+            <div class="flex gap-2">
+              <input id="input-link-sync-id" type="text" placeholder="Tempel ID Kebun di sini..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-emerald-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono" />
+              <button onclick="linkCloudSyncId()" class="btn-3d bg-teal-600 hover:bg-teal-500 text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl shadow-[0_3px_0_#115e59]">Hubungkan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">📋 Kode Save & File Backup</span>
+            <span class="text-[10px] font-semibold text-slate-400">Cadangan Manual</span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Salin kode save atau unduh file JSON untuk memindahkan data secara manual kapan saja.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportSaveCode()" class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-xs py-2.5 px-3 rounded-xl shadow-[0_3px_0_#3730a3]">📤 Salin Kode Save</button>
+            <button onclick="downloadSaveFile()" class="btn-3d bg-slate-700 hover:bg-slate-600 text-white font-display font-bold text-xs py-2.5 px-3 rounded-xl shadow-[0_3px_0_#1e293b]">💾 Unduh File (.json)</button>
+          </div>
+
+          <div class="pt-2">
+            <textarea id="import-code-area" rows="2" placeholder="Tempel Kode Save (Base64) di sini untuk memuat data..." class="w-full text-xs p-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 font-mono"></textarea>
+            <div class="flex items-center justify-between gap-2 mt-2">
+              <label class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                <span>📂 Muat dari File .json</span>
+                <input type="file" accept=".json" onchange="uploadSaveFile(event)" class="hidden" />
+              </label>
+              <button onclick="importSaveCode()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-xs px-4 py-2 rounded-xl shadow-[0_3px_0_#b45309]">📥 Muat Kode Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ==========================================================================
+       1. GAME DATA & DEFINITIONS
+       ========================================================================== */
+    const MUTATIONS = [
+      { id: 'normal', name: 'Normal', mult: 1, weight: 60, badge: 'bg-slate-200 text-slate-700', ring: '' },
+      { id: 'giant', name: 'Giant', mult: 2.2, weight: 18, badge: 'bg-emerald-200 text-emerald-900', ring: 'ring-2 ring-emerald-400' },
+      { id: 'golden', name: 'Golden', mult: 4, weight: 10, badge: 'bg-amber-200 text-amber-900', ring: 'ring-2 ring-amber-400' },
+      { id: 'rainbow', name: 'Rainbow', mult: 7, weight: 6, badge: 'bg-pink-200 text-pink-900', ring: 'ring-2 ring-pink-400' },
+      { id: 'abyssal', name: 'Abyssal', mult: 11, weight: 3.2, badge: 'bg-purple-200 text-purple-900', ring: 'ring-2 ring-purple-500' },
+      { id: 'celestial', name: 'Celestial', mult: 16, weight: 1.8, badge: 'bg-cyan-200 text-cyan-900', ring: 'ring-2 ring-cyan-400' },
+      { id: 'heroic', name: 'Heroic', mult: 28, weight: 1, badge: 'bg-rose-500 text-white', ring: 'ring-2 ring-rose-500' }
+    ];
+
+    const PLANTS = [
+      { id: 'sunburst', name: 'Sunburst Sprout', icon: '🌻', cost: 20, value: 45, time: 6, heroMut: 'Miya Moon-Sprout' },
+      { id: 'dewberry', name: 'Dewberry Orb', icon: '🫐', cost: 50, value: 115, time: 9, heroMut: 'Angela Heart-Berry' },
+      { id: 'flamepod', name: 'Flamepod Chili', icon: '🌶️', cost: 110, value: 260, time: 12, heroMut: 'Valir Blaze-Pod' },
+      { id: 'frostfern', name: 'Frostfern Leaf', icon: '🌿', cost: 220, value: 520, time: 15, heroMut: 'Aurora Ice-Fern' },
+      { id: 'stormbloom', name: 'Stormbloom', icon: '🌸', cost: 420, value: 980, time: 18, heroMut: 'Eudora Volt-Bloom' },
+      { id: 'shadowshroom', name: 'Shadowshroom', icon: '🍄', cost: 750, value: 1750, time: 22, heroMut: 'Helcurt Dusk-Shroom' },
+      { id: 'starlotus', name: 'Starlight Lotus', icon: '🪷', cost: 1300, value: 3100, time: 26, heroMut: 'Xavier Starlight-Lotus' },
+      { id: 'mandrake', name: 'Arcane Mandrake', icon: '🥕', cost: 2200, value: 5400, time: 30, heroMut: 'Gusion Dagger-Mandrake' }
+    ];
+
+    const WEATHERS = [
+      { id: 'sunny', name: 'Cerah', icon: '☀️', desc: 'Pertumbuhan normal', speedMult: 1, luckMult: 1, boostMut: null },
+      { id: 'rain', name: 'Hujan Subur', icon: '🌧️', desc: 'Pertumbuhan 1.5x lebih cepat!', speedMult: 1.5, luckMult: 1.2, boostMut: 'giant' },
+      { id: 'rainbow', name: 'Kabut Pelangi', icon: '🌈', desc: 'Peluang mutasi Rainbow naik!', speedMult: 1.1, luckMult: 1.6, boostMut: 'rainbow' },
+      { id: 'starfall', name: 'Hujan Meteor', icon: '☄️', desc: 'Peluang mutasi Celestial naik!', speedMult: 1.2, luckMult: 2.0, boostMut: 'celestial' },
+      { id: 'bloodmoon', name: 'Blood Moon', icon: '🌑', desc: 'Peluang Abyssal & Heroic melonjak!', speedMult: 1.0, luckMult: 2.4, boostMut: 'heroic' }
+    ];
+
+    /* ==========================================================================
+       2. SIMPLE SOUND EFFECTS
+       ========================================================================== */
+    const SoundFX = {
+      enabled: true,
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.type = type === 'mutation' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(
+            type === 'plant' ? 360 : type === 'water' ? 520 : type === 'coin' ? 760 : type === 'mutation' ? 880 : 440,
+            ctx.currentTime
+          );
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.19);
+        } catch (e) {}
+      }
+    };
+
+    /* ==========================================================================
+       3. GAME STATE & PERSISTENCE (CLOUD SYNC + FALLBACK)
+       ========================================================================== */
+    const SAVE_KEY = 'mythic_garden_farm_pals_v1';
+    const SYNC_ID_KEY = 'mythic_garden_sync_id_v1';
+
+    const defaultState = () => ({
+      coins: 250,
+      gems: 5,
+      unlockedPlots: 4,
+      plots: Array.from({ length: 9 }, (_, i) => ({
+        id: i,
+        plantId: null,
+        progress: 0,
+        watered: false,
+        elixir: false,
+        mutation: null,
+        ready: false
+      })),
+      bag: [],
+      discovered: {},
+      claimedSets: {},
+      upgrades: {
+        luckLevel: 1,
+        speedLevel: 1,
+        sprinklerUnlocked: false
+      },
+      inventoryTools: {
+        fertilizer: 2,
+        elixir: 1
+      },
+      weatherIndex: 0,
+      weatherTimeLeft: 28,
+      updatedAt: Date.now()
+    });
+
+    let state = loadState();
+    let selectedAction = { type: 'seed', id: 'sunburst' };
+    let activeSideTab = 'seeds';
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let activeSyncId = null;
+    let unsubscribeSnapshot = null;
+    let cloudDirty = false;
+    let isApplyingRemoteUpdate = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState(markCloudDirty = true) {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (markCloudDirty) cloudDirty = true;
+    }
+
+    function updateCloudBadge(status, text) {
+      const dot = document.getElementById('sync-status-dot');
+      const badge = document.getElementById('cloud-sync-badge');
+      if (dot) {
+        dot.className = `w-2 h-2 rounded-full ${
+          status === 'synced' ? 'bg-lime-300' :
+          status === 'syncing' ? 'bg-amber-300 animate-ping' :
+          'bg-rose-400'
+        }`;
+      }
+      if (badge) {
+        badge.textContent = text;
+        badge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${
+          status === 'synced' ? 'bg-emerald-200 text-emerald-900' :
+          status === 'syncing' ? 'bg-amber-100 text-amber-800' :
+          'bg-rose-100 text-rose-800'
+        }`;
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          updateCloudBadge('offline', 'Mode Lokal (Offline)');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        const savedSyncId = localStorage.getItem(SYNC_ID_KEY);
+        activeSyncId = savedSyncId || currentUser.uid;
+        localStorage.setItem(SYNC_ID_KEY, activeSyncId);
+
+        const idDisplay = document.getElementById('active-sync-id');
+        if (idDisplay) idDisplay.textContent = activeSyncId;
+
+        await attachCloudListener(activeSyncId);
+      } catch (err) {
+        console.error('Cloud init error:', err);
+        updateCloudBadge('offline', 'Offline / Backup Manual');
+      }
+    }
+
+    async function attachCloudListener(syncId) {
+      if (!db || !currentUser) return;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      updateCloudBadge('syncing', 'Menyinkronkan...');
+      const gardenDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gardens', syncId);
+
+      try {
+        const snap = await getDoc(gardenDocRef);
+        if (snap.exists()) {
+          const remote = snap.data();
+          if (remote && remote.payload) {
+            const parsedRemote = JSON.parse(remote.payload);
+            if ((parsedRemote.updatedAt || 0) > (state.updatedAt || 0) || Object.keys(parsedRemote.discovered || {}).length > Object.keys(state.discovered || {}).length) {
+              state = { ...defaultState(), ...parsedRemote };
+              saveState(false);
+              renderAll();
+            } else {
+              await pushStateToCloud();
+            }
+          }
+        } else {
+          await pushStateToCloud();
+        }
+        updateCloudBadge('synced', 'Tersinkron ✓');
+      } catch (e) {
+        console.error('Initial sync error:', e);
+        updateCloudBadge('offline', 'Gagal Sync');
+      }
+
+      unsubscribeSnapshot = onSnapshot(gardenDocRef, (docSnap) => {
+        if (!docSnap.exists() || isApplyingRemoteUpdate) return;
+        const data = docSnap.data();
+        if (!data || !data.payload) return;
+        try {
+          const remoteState = JSON.parse(data.payload);
+          if ((remoteState.updatedAt || 0) > (state.updatedAt || 0) + 1500) {
+            isApplyingRemoteUpdate = true;
+            state = { ...defaultState(), ...remoteState };
+            saveState(false);
+            renderAll();
+            updateCloudBadge('synced', 'Tersinkron ✓');
+            setTimeout(() => { isApplyingRemoteUpdate = false; }, 300);
+          }
+        } catch (err) {}
+      }, (err) => {
+        console.error('Snapshot listener error:', err);
+        updateCloudBadge('offline', 'Koneksi Terputus');
+      });
+    }
+
+    async function pushStateToCloud() {
+      if (!db || !currentUser || !activeSyncId) return;
+      try {
+        updateCloudBadge('syncing', 'Menyimpan...');
+        const gardenDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gardens', activeSyncId);
+        await setDoc(gardenDocRef, {
+          payload: JSON.stringify(state),
+          updatedAt: state.updatedAt || Date.now(),
+          ownerUid: currentUser.uid
+        }, { merge: true });
+        cloudDirty = false;
+        updateCloudBadge('synced', 'Tersinkron ✓');
+      } catch (err) {
+        console.error('Push to cloud failed:', err);
+        updateCloudBadge('offline', 'Gagal Simpan Cloud');
+      }
+    }
+
+    setInterval(() => {
+      if (cloudDirty && db && currentUser) pushStateToCloud();
+    }, 4000);
+
+    /* ==========================================================================
+       4. UI HELPERS & TOASTS
+       ========================================================================== */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        warning: 'bg-amber-500 text-slate-900 border-amber-300',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      el.className = `pointer-events-auto text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl border ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function openSyncModal() {
+      const modal = document.getElementById('sync-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const idDisplay = document.getElementById('active-sync-id');
+      if (idDisplay) idDisplay.textContent = activeSyncId || 'Mode Offline';
+      if (cloudDirty && db && currentUser) pushStateToCloud();
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('sync-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openAlmanac() {
+      const modal = document.getElementById('almanac-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderAlmanac();
+    }
+
+    function closeAlmanac() {
+      const modal = document.getElementById('almanac-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Gagal menyalin otomatis, silakan salin manual.', 'error');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function copySyncId() {
+      if (!activeSyncId) {
+        showToast('ID Cloud belum tersedia saat offline.', 'warning');
+        return;
+      }
+      copyTextToClipboard(activeSyncId, 'ID Kebun berhasil disalin! Tempel di perangkat lain.');
+    }
+
+    async function linkCloudSyncId() {
+      const input = document.getElementById('input-link-sync-id');
+      const targetId = (input.value || '').trim();
+      if (!targetId) {
+        showToast('Masukkan ID Kebun terlebih dahulu!', 'warning');
+        return;
+      }
+      if (!db || !currentUser) {
+        showToast('Cloud belum terhubung. Gunakan Kode Save manual di bawah.', 'error');
+        return;
+      }
+      activeSyncId = targetId;
+      localStorage.setItem(SYNC_ID_KEY, activeSyncId);
+      document.getElementById('active-sync-id').textContent = activeSyncId;
+      input.value = '';
+      showToast('Menghubungkan ke kebun tujuan...', 'info');
+      await attachCloudListener(activeSyncId);
+      showToast('Berhasil terhubung! Kebun sekarang sinkron.', 'success');
+    }
+
+    function exportSaveCode() {
+      try {
+        const jsonStr = JSON.stringify(state);
+        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+        copyTextToClipboard(encoded, 'Kode Save berhasil disalin ke clipboard!');
+      } catch (e) {
+        showToast('Gagal membuat kode save.', 'error');
+      }
+    }
+
+    function importSaveCode() {
+      const area = document.getElementById('import-code-area');
+      const rawCode = (area.value || '').trim();
+      if (!rawCode) {
+        showToast('Tempel kode save terlebih dahulu!', 'warning');
+        return;
+      }
+      try {
+        const decoded = decodeURIComponent(escape(atob(rawCode)));
+        const parsed = JSON.parse(decoded);
+        if (typeof parsed.coins !== 'number' || !Array.isArray(parsed.plots)) {
+          throw new Error('Format tidak valid');
+        }
+        state = { ...defaultState(), ...parsed, updatedAt: Date.now() };
+        saveState(true);
+        if (db && currentUser) pushStateToCloud();
+        renderAll();
+        area.value = '';
+        closeSyncModal();
+        SoundFX.play('mutation');
+        showToast('Progres kebun berhasil dimuat!', 'success');
+      } catch (e) {
+        showToast('Kode Save tidak valid atau rusak!', 'error');
+      }
+    }
+
+    function downloadSaveFile() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mythic-garden-save-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File backup .json berhasil diunduh!', 'success');
+      } catch (e) {
+        showToast('Gagal mengunduh file backup.', 'error');
+      }
+    }
+
+    function uploadSaveFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (typeof parsed.coins !== 'number' || !Array.isArray(parsed.plots)) {
+            throw new Error('Format file tidak cocok');
+          }
+          state = { ...defaultState(), ...parsed, updatedAt: Date.now() };
+          saveState(true);
+          if (db && currentUser) pushStateToCloud();
+          renderAll();
+          closeSyncModal();
+          SoundFX.play('mutation');
+          showToast('File backup berhasil dipulihkan!', 'success');
+        } catch (err) {
+          showToast('File JSON tidak valid!', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetSaveConfirm() {
+      const container = document.getElementById('toast-container');
+      const box = document.createElement('div');
+      box.className = 'pointer-events-auto bg-slate-900 text-white p-3.5 rounded-2xl shadow-2xl border border-rose-500 flex items-center gap-3 text-xs';
+      box.innerHTML = `
+        <span>Yakin hapus semua progres kebun?</span>
+        <button id="confirm-reset-yes" class="bg-rose-600 hover:bg-rose-500 px-3 py-1.5 rounded-xl font-bold">Ya, Reset</button>
+        <button id="confirm-reset-no" class="bg-slate-700 px-2.5 py-1.5 rounded-xl font-bold">Batal</button>
+      `;
+      container.appendChild(box);
+      box.querySelector('#confirm-reset-yes').onclick = () => {
+        localStorage.removeItem(SAVE_KEY);
+        state = defaultState();
+        saveState(true);
+        if (db && currentUser) pushStateToCloud();
+        closeAlmanac();
+        renderAll();
+        box.remove();
+        showToast('Data kebun telah di-reset dari awal!', 'info');
+      };
+      box.querySelector('#confirm-reset-no').onclick = () => box.remove();
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('btn-sound').textContent = SoundFX.enabled ? '🔊' : '🔇';
+    }
+
+    /* ==========================================================================
+       5. CORE GAMEPLAY MECHANICS
+       ========================================================================== */
+    function rollMutation(hasElixir) {
+      const w = WEATHERS[state.weatherIndex];
+      const luckBoost = 1 + (state.upgrades.luckLevel - 1) * 0.25;
+      const totalLuck = luckBoost * w.luckMult * (hasElixir ? 3 : 1);
+
+      const pool = MUTATIONS.map(m => {
+        let weight = m.weight;
+        if (m.id !== 'normal') weight *= totalLuck;
+        if (w.boostMut === m.id) weight *= 2.5;
+        return { ...m, adjWeight: weight };
+      });
+
+      const sum = pool.reduce((acc, m) => acc + m.adjWeight, 0);
+      let r = Math.random() * sum;
+      for (const m of pool) {
+        r -= m.adjWeight;
+        if (r <= 0) return m.id;
+      }
+      return 'normal';
+    }
+
+    function handlePlotClick(index) {
+      if (index >= state.unlockedPlots) {
+        const unlockCost = 150 * Math.pow(2, index - 3);
+        if (state.coins >= unlockCost) {
+          state.coins -= unlockCost;
+          state.unlockedPlots++;
+          saveState();
+          SoundFX.play('coin');
+          showToast(`Petak #${index + 1} berhasil dibuka!`, 'success');
+          renderAll();
+        } else {
+          showToast(`Butuh ${unlockCost} koin untuk membuka petak ini.`, 'warning');
+        }
+        return;
+      }
+
+      const plot = state.plots[index];
+      if (plot.ready) {
+        harvestPlot(index);
+        return;
+      }
+
+      if (!plot.plantId) {
+        if (selectedAction.type !== 'seed') {
+          showToast('Pilih benih dulu di tab Benih!', 'warning');
+          return;
+        }
+        const plant = PLANTS.find(p => p.id === selectedAction.id);
+        if (!plant) return;
+        if (state.coins < plant.cost) {
+          showToast('Koin tidak cukup untuk membeli benih ini!', 'error');
+          return;
+        }
+        state.coins -= plant.cost;
+        plot.plantId = plant.id;
+        plot.progress = 0;
+        plot.watered = state.upgrades.sprinklerUnlocked;
+        plot.elixir = false;
+        plot.ready = false;
+        plot.mutation = null;
+        SoundFX.play('plant');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Apply tool to growing plant
+      if (selectedAction.type === 'tool') {
+        if (selectedAction.id === 'water') {
+          plot.watered = true;
+          plot.progress = Math.min(100, plot.progress + 18);
+          SoundFX.play('water');
+          showToast('Tanaman disiram! (+18% cepat)', 'info');
+        } else if (selectedAction.id === 'fertilizer') {
+          if (state.inventoryTools.fertilizer <= 0) {
+            showToast('Stok Pupuk Kilat habis!', 'warning');
+            return;
+          }
+          state.inventoryTools.fertilizer--;
+          plot.progress = 100;
+          finishPlotGrowth(plot);
+          showToast('Pupuk Kilat digunakan! Langsung siap panen!', 'success');
+        } else if (selectedAction.id === 'elixir') {
+          if (plot.elixir) {
+            showToast('Ramuan mutasi sudah aktif di petak ini.', 'info');
+            return;
+          }
+          if (state.inventoryTools.elixir <= 0) {
+            showToast('Stok Ramuan Mutasi habis!', 'warning');
+            return;
+          }
+          state.inventoryTools.elixir--;
+          plot.elixir = true;
+          SoundFX.play('mutation');
+          showToast('Ramuan Mutasi aktif! (3x peluang mutasi)', 'success');
+        }
+        saveState();
+        renderAll();
+      }
+    }
+
+    function finishPlotGrowth(plot) {
+      plot.progress = 100;
+      plot.ready = true;
+      plot.mutation = rollMutation(plot.elixir);
+      if (plot.mutation !== 'normal') SoundFX.play('mutation');
+    }
+
+    function harvestPlot(index) {
+      const plot = state.plots[index];
+      if (!plot.ready || !plot.plantId) return;
+      const plant = PLANTS.find(p => p.id === plot.plantId);
+      const mut = MUTATIONS.find(m => m.id === plot.mutation) || MUTATIONS[0];
+      const value = Math.round(plant.value * mut.mult);
+
+      state.bag.push({
+        uid: Date.now() + Math.random(),
+        plantId: plant.id,
+        mutationId: mut.id,
+        value
+      });
+
+      const key = `${plant.id}_${mut.id}`;
+      if (!state.discovered[key]) {
+        state.discovered[key] = true;
+        state.gems += 1;
+        showToast(`Varian BARU! ${mut.id === 'heroic' ? plant.heroMut : mut.name + ' ' + plant.name} (+1 💎)`, 'success');
+      } else {
+        showToast(`Panen ${mut.name} ${plant.name}!`, 'info');
+      }
+
+      plot.plantId = null;
+      plot.progress = 0;
+      plot.watered = false;
+      plot.elixir = false;
+      plot.mutation = null;
+      plot.ready = false;
+      SoundFX.play('coin');
+      saveState();
+      renderAll();
+    }
+
+    function harvestAllReady() {
+      let count = 0;
+      for (let i = 0; i < state.unlockedPlots; i++) {
+        if (state.plots[i].ready) {
+          harvestPlot(i);
+          count++;
+        }
+      }
+      if (count === 0) showToast('Belum ada tanaman yang siap panen.', 'info');
+    }
+
+    function useWeatherTotem() {
+      if (state.gems < 2) {
+        showToast('Butuh 2 Star Gem untuk ganti cuaca!', 'warning');
+        return;
+      }
+      state.gems -= 2;
+      state.weatherIndex = (state.weatherIndex + 1 + Math.floor(Math.random() * (WEATHERS.length - 1))) % WEATHERS.length;
+      state.weatherTimeLeft = 30;
+      SoundFX.play('mutation');
+      showToast(`Cuaca berubah menjadi ${WEATHERS[state.weatherIndex].name}!`, 'success');
+      saveState();
+      renderAll();
+    }
+
+    function switchSideTab(tab) {
+      activeSideTab = tab;
+      ['seeds', 'tools', 'bag', 'shop'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        el.className = t === tab
+          ? 'py-2 rounded-xl bg-white shadow text-emerald-700'
+          : 'py-2 rounded-xl text-slate-500 hover:text-slate-700';
+      });
+      renderSidePanel();
+    }
+
+    function selectSeed(id) {
+      selectedAction = { type: 'seed', id };
+      updateActionHint();
+      renderSidePanel();
+    }
+
+    function selectTool(id) {
+      selectedAction = { type: 'tool', id };
+      updateActionHint();
+      renderSidePanel();
+    }
+
+    function updateActionHint() {
+      const hint = document.getElementById('action-hint');
+      if (selectedAction.type === 'seed') {
+        const p = PLANTS.find(x => x.id === selectedAction.id);
+        hint.textContent = p ? `Aktif: Benih ${p.name} (${p.cost} koin) — ketuk petak kosong.` : '';
+      } else {
+        const map = {
+          water: 'Aktif: Siram Air — ketuk tanaman yang sedang tumbuh.',
+          fertilizer: 'Aktif: Pupuk Kilat — ketuk tanaman untuk langsung panen.',
+          elixir: 'Aktif: Ramuan Mutasi (3x) — ketuk tanaman yang sedang tumbuh.'
+        };
+        hint.textContent = map[selectedAction.id] || '';
+      }
+    }
+
+    function sellSingleItem(uid) {
+      const idx = state.bag.findIndex(x => x.uid === uid);
+      if (idx === -1) return;
+      state.coins += state.bag[idx].value;
+      state.bag.splice(idx, 1);
+      SoundFX.play('coin');
+      saveState();
+      renderAll();
+    }
+
+    function sellAllBag() {
+      if (state.bag.length === 0) return;
+      const total = state.bag.reduce((s, x) => s + x.value, 0);
+      state.coins += total;
+      state.bag = [];
+      SoundFX.play('coin');
+      showToast(`Semua hasil panen terjual seharga ${total} koin!`, 'success');
+      saveState();
+      renderAll();
+    }
+
+    function buyToolStock(toolId) {
+      const cost = toolId === 'fertilizer' ? 80 : 180;
+      if (state.coins < cost) {
+        showToast('Koin tidak cukup!', 'error');
+        return;
+      }
+      state.coins -= cost;
+      state.inventoryTools[toolId]++;
+      SoundFX.play('coin');
+      saveState();
+      renderAll();
+    }
+
+    function buyUpgrade(kind) {
+      if (kind === 'luck') {
+        const cost = 200 * state.upgrades.luckLevel;
+        if (state.coins < cost) return showToast('Koin tidak cukup!', 'error');
+        state.coins -= cost;
+        state.upgrades.luckLevel++;
+      } else if (kind === 'speed') {
+        const cost = 180 * state.upgrades.speedLevel;
+        if (state.coins < cost) return showToast('Koin tidak cukup!', 'error');
+        state.coins -= cost;
+        state.upgrades.speedLevel++;
+      } else if (kind === 'sprinkler') {
+        if (state.upgrades.sprinklerUnlocked) return;
+        if (state.gems < 8) return showToast('Butuh 8 Star Gem!', 'error');
+        state.gems -= 8;
+        state.upgrades.sprinklerUnlocked = true;
+      }
+      SoundFX.play('mutation');
+      saveState();
+      renderAll();
+    }
+
+    function claimSetReward(plantId) {
+      if (state.claimedSets[plantId]) return;
+      state.claimedSets[plantId] = true;
+      state.gems += 5;
+      SoundFX.play('mutation');
+      showToast('Hadiah Set Lengkap diklaim! (+5 💎)', 'success');
+      saveState();
+      renderAlmanac();
+      renderAll();
+    }
+
+    /* ==========================================================================
+       6. RENDERING
+       ========================================================================== */
+    function renderAll() {
+      document.getElementById('coin-display').textContent = state.coins.toLocaleString('id-ID');
+      document.getElementById('gem-display').textContent = state.gems;
+      document.getElementById('bag-count').textContent = state.bag.length;
+      document.getElementById('almanac-badge').textContent = `${Object.keys(state.discovered).length}/${PLANTS.length * MUTATIONS.length}`;
+
+      const w = WEATHERS[state.weatherIndex];
+      document.getElementById('weather-icon').textContent = w.icon;
+      document.getElementById('weather-name').textContent = w.name;
+      document.getElementById('weather-desc').textContent = w.desc;
+      document.getElementById('weather-timer').textContent = `${Math.ceil(state.weatherTimeLeft)}s`;
+
+      renderGarden();
+      renderSidePanel();
+    }
+
+    function renderGarden() {
+      const grid = document.getElementById('garden-grid');
+      grid.innerHTML = '';
+      state.plots.forEach((plot, idx) => {
+        const card = document.createElement('button');
+        card.onclick = () => handlePlotClick(idx);
+
+        if (idx >= state.unlockedPlots) {
+          const cost = 150 * Math.pow(2, idx - 3);
+          card.className = 'plot-card aspect-square rounded-2xl border-2 border-dashed border-slate-300 bg-slate-100 hover:bg-slate-200 flex flex-col items-center justify-center p-2 text-center';
+          card.innerHTML = `<span class="text-xl mb-1">🔒</span><span class="text-[11px] font-bold text-slate-600">Buka</span><span class="text-[10px] font-bold text-amber-700">${cost} 🪙</span>`;
+        } else if (!plot.plantId) {
+          card.className = 'plot-card aspect-square rounded-2xl border-2 border-amber-300/80 bg-gradient-to-b from-amber-100 to-amber-200 hover:from-amber-50 hover:to-amber-200 flex flex-col items-center justify-center p-2';
+          card.innerHTML = `<span class="text-2xl opacity-40">🟫</span><span class="text-[10px] font-bold text-amber-800 mt-1">Kosong</span>`;
+        } else {
+          const plant = PLANTS.find(p => p.id === plot.plantId);
+          const mut = plot.mutation ? MUTATIONS.find(m => m.id === plot.mutation) : null;
+          card.className = `plot-card aspect-square rounded-2xl border-2 ${plot.ready ? 'border-emerald-500 bg-emerald-50' : 'border-amber-400 bg-amber-50'} ${mut ? mut.ring : ''} flex flex-col items-center justify-between p-2 relative overflow-hidden`;
+          card.innerHTML = `
+            <div class="w-full flex items-center justify-between text-[10px] font-bold">
+              <span>${plot.watered ? '💧' : ''}</span>
+              <span>${plot.elixir ? '🧪' : ''}</span>
+            </div>
+            <div class="text-3xl sm:text-4xl ${plot.ready ? 'animate-bounce' : ''}">${plant.icon}</div>
+            ${plot.ready
+              ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${mut.badge}">${mut.id === 'heroic' ? 'HEROIC!' : mut.name}</span>`
+              : `<div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full transition-all" style="width:${Math.min(100, plot.progress)}%"></div></div>`
+            }
+          `;
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSidePanel() {
+      const box = document.getElementById('side-panel-content');
+      if (activeSideTab === 'seeds') {
+        box.innerHTML = PLANTS.map(p => {
+          const active = selectedAction.type === 'seed' && selectedAction.id === p.id;
+          return `
+            <button onclick="selectSeed('${p.id}')" class="w-full text-left p-2.5 rounded-2xl border-2 transition flex items-center justify-between ${active ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50'}">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${p.icon}</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">${p.name}</div>
+                  <div class="text-[10px] text-slate-500">Jual: ${p.value} 🪙 • ${p.time}s</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-amber-700 bg-amber-100 px-2 py-1 rounded-xl">${p.cost} 🪙</span>
+            </button>
+          `;
+        }).join('');
+      } else if (activeSideTab === 'tools') {
+        const tools = [
+          { id: 'water', name: 'Siram Air', icon: '💧', desc: 'Percepat +18% (Gratis)', qty: '∞' },
+          { id: 'fertilizer', name: 'Pupuk Kilat', icon: '⚡', desc: 'Instan siap panen', qty: state.inventoryTools.fertilizer, cost: 80 },
+          { id: 'elixir', name: 'Ramuan Mutasi', icon: '🧪', desc: 'Peluang mutasi 3x', qty: state.inventoryTools.elixir, cost: 180 }
+        ];
+        box.innerHTML = tools.map(t => {
+          const active = selectedAction.type === 'tool' && selectedAction.id === t.id;
+          return `
+            <div class="p-2.5 rounded-2xl border-2 ${active ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200'} space-y-2">
+              <button onclick="selectTool('${t.id}')" class="w-full text-left flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">${t.icon}</span>
+                  <div>
+                    <div class="text-xs font-bold">${t.name}</div>
+                    <div class="text-[10px] text-slate-500">${t.desc}</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold bg-slate-100 px-2 py-1 rounded-lg">${t.qty}</span>
+              </button>
+              ${t.cost ? `<button onclick="buyToolStock('${t.id}')" class="w-full text-[11px] font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 py-1.5 rounded-xl">Beli +1 (${t.cost} 🪙)</button>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else if (activeSideTab === 'bag') {
+        if (state.bag.length === 0) {
+          box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Tas kosong. Panen tanaman dulu!</div>`;
+        } else {
+          const total = state.bag.reduce((s, x) => s + x.value, 0);
+          box.innerHTML = `
+            <button onclick="sellAllBag()" class="w-full btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-xs py-2.5 rounded-xl shadow-[0_3px_0_#b45309] mb-2">
+              💰 Jual Semua (${total} 🪙)
+            </button>
+            ${state.bag.map(item => {
+              const p = PLANTS.find(x => x.id === item.plantId);
+              const m = MUTATIONS.find(x => x.id === item.mutationId);
+              return `
+                <div class="p-2.5 rounded-2xl border border-slate-200 flex items-center justify-between bg-slate-50">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xl">${p.icon}</span>
+                    <div>
+                      <div class="text-xs font-bold">${m.id === 'heroic' ? p.heroMut : p.name}</div>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${m.badge}">${m.name}</span>
+                    </div>
+                  </div>
+                  <button onclick="sellSingleItem(${item.uid})" class="text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-white px-2.5 py-1.5 rounded-xl">${item.value} 🪙</button>
+                </div>
+              `;
+            }).join('')}
+          `;
+        }
+      } else {
+        const luckCost = 200 * state.upgrades.luckLevel;
+        const speedCost = 180 * state.upgrades.speedLevel;
+        box.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+              <div class="flex justify-between text-xs font-bold"><span>🍀 Aura Mutasi (Lv.${state.upgrades.luckLevel})</span><span>+25% luck/lv</span></div>
+              <button onclick="buyUpgrade('luck')" class="w-full text-xs font-bold bg-indigo-600 text-white py-2 rounded-xl">Upgrade (${luckCost} 🪙)</button>
+            </div>
+            <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+              <div class="flex justify-between text-xs font-bold"><span>⚡ Kecepatan Tumbuh (Lv.${state.upgrades.speedLevel})</span><span>+20% speed/lv</span></div>
+              <button onclick="buyUpgrade('speed')" class="w-full text-xs font-bold bg-emerald-600 text-white py-2 rounded-xl">Upgrade (${speedCost} 🪙)</button>
+            </div>
+            <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+              <div class="text-xs font-bold">💦 Auto-Sprinkler</div>
+              <div class="text-[10px] text-slate-500">Otomatis menyiram setiap benih baru ditanam.</div>
+              <button onclick="buyUpgrade('sprinkler')" ${state.upgrades.sprinklerUnlocked ? 'disabled' : ''} class="w-full text-xs font-bold ${state.upgrades.sprinklerUnlocked ? 'bg-slate-300 text-slate-600' : 'bg-fuchsia-600 text-white'} py-2 rounded-xl">
+                ${state.upgrades.sprinklerUnlocked ? 'Sudah Dimiliki ✓' : 'Beli (8 💎)'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderAlmanac() {
+      const box = document.getElementById('almanac-content');
+      box.innerHTML = PLANTS.map(p => {
+        const doneCount = MUTATIONS.filter(m => state.discovered[`${p.id}_${m.id}`]).length;
+        const complete = doneCount === MUTATIONS.length;
+        const claimed = !!state.claimedSets[p.id];
+        return `
+          <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">${p.icon}</span>
+                <div>
+                  <div class="text-sm font-bold">${p.name}</div>
+                  <div class="text-[10px] text-slate-500">${doneCount}/${MUTATIONS.length} mutasi ditemukan</div>
+                </div>
+              </div>
+              ${complete
+                ? `<button onclick="claimSetReward('${p.id}')" ${claimed ? 'disabled' : ''} class="text-xs font-bold px-3 py-1.5 rounded-xl ${claimed ? 'bg-slate-200 text-slate-500' : 'bg-amber-400 text-slate-900'}">${claimed ? 'Diklaim ✓' : 'Klaim +5 💎'}</button>`
+                : ''
+              }
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+              ${MUTATIONS.map(m => {
+                const found = !!state.discovered[`${p.id}_${m.id}`];
+                return `<div class="text-center p-1.5 rounded-xl text-[10px] font-bold border ${found ? m.badge + ' border-transparent' : 'bg-white text-slate-300 border-slate-200'}">${found ? (m.id === 'heroic' ? 'Hero' : m.name) : '???'}</div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       7. GAME LOOP & WEATHER TIMER
+       ========================================================================== */
+    function animateWeather() {
+      setInterval(() => {
+        const w = WEATHERS[state.weatherIndex];
+        state.weatherTimeLeft -= 0.5;
+        if (state.weatherTimeLeft <= 0) {
+          state.weatherIndex = (state.weatherIndex + 1) % WEATHERS.length;
+          state.weatherTimeLeft = 28;
+        }
+
+        const speedMult = (1 + (state.upgrades.speedLevel - 1) * 0.2) * w.speedMult;
+        let changed = false;
+        for (let i = 0; i < state.unlockedPlots; i++) {
+          const plot = state.plots[i];
+          if (plot.plantId && !plot.ready) {
+            const plant = PLANTS.find(p => p.id === plot.plantId);
+            const waterBonus = plot.watered ? 1.4 : 1;
+            const inc = (100 / plant.time) * 0.5 * speedMult * waterBonus;
+            plot.progress = Math.min(100, plot.progress + inc);
+            changed = true;
+            if (plot.progress >= 100) {
+              finishPlotGrowth(plot);
+              saveState();
+            }
+          }
+        }
+        if (changed) renderGarden();
+        document.getElementById('weather-timer').textContent = `${Math.ceil(state.weatherTimeLeft)}s`;
+        document.getElementById('weather-icon').textContent = w.icon;
+        document.getElementById('weather-name').textContent = w.name;
+        document.getElementById('weather-desc').textContent = w.desc;
+      }, 500);
+    }
+
+    Object.assign(window, {
+      openAlmanac,
+      closeAlmanac,
+      openSyncModal,
+      closeSyncModal,
+      copySyncId,
+      linkCloudSyncId,
+      exportSaveCode,
+      importSaveCode,
+      downloadSaveFile,
+      uploadSaveFile,
+      toggleSound,
+      useWeatherTotem,
+      harvestAllReady,
+      switchSideTab,
+      sellAllBag,
+      sellSingleItem,
+      selectTool,
+      selectSeed,
+      buyUpgrade,
+      buyToolStock,
+      claimSetReward,
+      resetSaveConfirm
+    });
+
+    window.onload = () => {
+      updateActionHint();
+      renderAll();
+      animateWeather();
+      initCloudSync();
+    };
+  </script>
+</body>
+</html>
